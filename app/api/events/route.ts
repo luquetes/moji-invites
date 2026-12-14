@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json({ events: listEvents() });
+  return NextResponse.json({ events: await listEvents() });
 }
 
 export async function POST(request: Request) {
@@ -50,6 +50,6 @@ export async function POST(request: Request) {
     ),
   };
 
-  upsertEvent(event);
+  await upsertEvent(event);
   return NextResponse.json({ event });
 }

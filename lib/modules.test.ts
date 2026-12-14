@@ -145,34 +145,34 @@ describe("store", () => {
     resetStore(seedDatabase());
   });
 
-  it("seeds the demo event and guests", () => {
-    const event = getEvent("evt_demo_sofia");
+  it("seeds the demo event and guests", async () => {
+    const event = await getEvent("evt_demo_sofia");
     expect(event?.slug).toBe("sofia-y-martin");
     expect(event?.publishedRevision?.slug).toBe("sofia-y-martin");
-    expect(listGuests("evt_demo_sofia").length).toBeGreaterThan(3);
+    expect((await listGuests("evt_demo_sofia")).length).toBeGreaterThan(3);
   });
 
-  it("persists module order on upsert", () => {
-    const event = getEvent("evt_demo_sofia")!;
+  it("persists module order on upsert", async () => {
+    const event = (await getEvent("evt_demo_sofia"))!;
     const modules = reorderModules(event.modules, "gifts", "cover");
-    upsertEvent({ ...event, modules });
-    expect(getEvent("evt_demo_sofia")?.modules[0].id).toBe("gifts");
+    await upsertEvent({ ...event, modules });
+    expect((await getEvent("evt_demo_sofia"))?.modules[0].id).toBe("gifts");
   });
 
-  it("keeps published revision unchanged when draft content is edited", () => {
-    const event = getEvent("evt_demo_sofia")!;
+  it("keeps published revision unchanged when draft content is edited", async () => {
+    const event = (await getEvent("evt_demo_sofia"))!;
     const liveSubtitle = event.publishedRevision?.content.subtitle;
-    upsertEvent({
+    await upsertEvent({
       ...event,
       content: { ...event.content, subtitle: "Borrador distinto" },
     });
-    const next = getEvent("evt_demo_sofia")!;
+    const next = (await getEvent("evt_demo_sofia"))!;
     expect(next.content.subtitle).toBe("Borrador distinto");
     expect(next.publishedRevision?.content.subtitle).toBe(liveSubtitle);
   });
 
-  it("copies draft into published revision on publish helper snapshot", () => {
-    const event = getEvent("evt_demo_sofia")!;
+  it("copies draft into published revision on publish helper snapshot", async () => {
+    const event = (await getEvent("evt_demo_sofia"))!;
     const draft = {
       ...event,
       content: { ...event.content, subtitle: "Nueva versión live" },
@@ -181,8 +181,8 @@ describe("store", () => {
         content: { ...event.content, subtitle: "Nueva versión live" },
       }),
     };
-    upsertEvent(draft);
-    expect(getEvent("evt_demo_sofia")?.publishedRevision?.content.subtitle).toBe(
+    await upsertEvent(draft);
+    expect((await getEvent("evt_demo_sofia"))?.publishedRevision?.content.subtitle).toBe(
       "Nueva versión live",
     );
   });

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const body = await request.json();
-  const event = getEvent(body.eventId);
+  const event = await getEvent(body.eventId);
   if (!event) return NextResponse.json({ error: "Evento no encontrado" }, { status: 404 });
   if (!event.paid) {
     return NextResponse.json(
@@ -33,6 +33,6 @@ export async function POST(request: Request) {
     dietary: "",
     songSuggestion: "",
   };
-  upsertGuest(guest);
+  await upsertGuest(guest);
   return NextResponse.json({ guest });
 }

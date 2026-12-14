@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const body = await request.json();
-  const event = getEvent(body.eventId);
+  const event = await getEvent(body.eventId);
   if (!event?.published) {
     return NextResponse.json({ error: "Invitación no publicada" }, { status: 404 });
   }
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Estado inválido" }, { status: 400 });
   }
 
-  const existing = body.token ? getGuestByToken(body.token) : undefined;
+  const existing = body.token ? await getGuestByToken(body.token) : undefined;
   const nextStatus = status ?? existing?.status ?? "pending";
   const songSuggestion =
     typeof body.songSuggestion === "string"
@@ -43,6 +43,6 @@ export async function POST(request: Request) {
     songSuggestion,
     respondedAt: status ? new Date().toISOString() : existing?.respondedAt,
   };
-  upsertGuest(guest);
+  await upsertGuest(guest);
   return NextResponse.json({ guest });
 }
