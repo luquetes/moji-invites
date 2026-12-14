@@ -86,6 +86,28 @@ export const memoryStore = {
     return event ? normalizeEvent(event) : undefined;
   },
 
+  async listEventsByOwner(ownerId: string): Promise<InviteEvent[]> {
+    return readDb()
+      .events.filter((e) => e.ownerId === ownerId)
+      .map(normalizeEvent);
+  },
+
+  async claimUnownedEvent(eventId: string, ownerId: string): Promise<InviteEvent | undefined> {
+    const db = readDb();
+    const idx = db.events.findIndex((e) => e.id === eventId);
+    if (idx < 0) return undefined;
+    const current = db.events[idx];
+    if (current.ownerId) return undefined;
+    const next = normalizeEvent({
+      ...current,
+      ownerId,
+      updatedAt: new Date().toISOString(),
+    });
+    db.events[idx] = next;
+    writeDb(db);
+    return next;
+  },
+
   async getEvent(id: string): Promise<InviteEvent | undefined> {
     const event = readDb().events.find((e) => e.id === id);
     return event ? normalizeEvent(event) : undefined;

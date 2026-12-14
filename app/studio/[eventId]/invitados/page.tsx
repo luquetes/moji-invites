@@ -1,13 +1,18 @@
-import { getActiveEvent, listGuests } from "@/lib/store";
+import { listGuests } from "@/lib/store";
 import { GuestTable } from "@/components/studio/GuestTable";
 import { AddGuestForm } from "@/components/studio/AddGuestForm";
 import { rsvpCounts } from "@/lib/social";
+import { requireOwnedEvent } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export default async function InvitadosPage() {
-  const event = await getActiveEvent();
-  if (!event) return <p>No hay evento.</p>;
+export default async function InvitadosPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  const { eventId } = await params;
+  const { event } = await requireOwnedEvent(eventId);
   const guests = await listGuests(event.id);
   const counts = rsvpCounts(guests);
 

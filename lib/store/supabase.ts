@@ -10,6 +10,7 @@ import type {
 
 type EventRow = {
   id: string;
+  owner_id: string | null;
   slug: string;
   template_slug: string;
   plan: PlanId;
@@ -64,6 +65,7 @@ type SocialRow = {
 function rowToEvent(row: EventRow): InviteEvent {
   return normalizeEvent({
     id: row.id,
+    ownerId: row.owner_id,
     slug: row.slug,
     templateSlug: row.template_slug,
     plan: row.plan,
@@ -81,6 +83,7 @@ function rowToEvent(row: EventRow): InviteEvent {
 function eventToRow(event: InviteEvent): EventRow {
   return {
     id: event.id,
+    owner_id: event.ownerId ?? null,
     slug: event.slug,
     template_slug: event.templateSlug,
     plan: event.plan,
@@ -205,6 +208,28 @@ export const supabaseStore = {
       .limit(1)
       .maybeSingle();
     throwIfError(error, "getActiveEvent");
+    return data ? rowToEvent(data as EventRow) : undefined;
+  },
+
+  async listEventsByOwner(ownerId: string): Promise<InviteEvent[]> {
+    const { data, error } = await getSupabaseAdmin()
+      .from("events")
+      .select("*")
+      .eq("owner_id", ownerId)
+      .order("updated_at", { ascending: false });
+    throwIfError(error, "listEventsByOwner");
+    return (data as EventRow[] | null)?.map(rowToEvent) ?? [];
+  },
+
+  async claimUnownedEvent(eventId: string, ownerId: string): Promise<InviteEvent | undefined> {
+    const { data, error } = await getSupabaseAdmin()
+      .from("events")
+      .update({ owner_id: ownerId, updated_at: new Date().toISOString() })
+      .eq("id", eventId)
+      .is("owner_id", null)
+      .select("*")
+      .maybeSingle();
+    throwIfError(error, "claimUnownedEvent");
     return data ? rowToEvent(data as EventRow) : undefined;
   },
 

@@ -1,13 +1,19 @@
-import { getActiveEvent, listGuests } from "@/lib/store";
-import { SendList } from "@/components/studio/SendList";
 import Link from "next/link";
+import { listGuests } from "@/lib/store";
+import { SendList } from "@/components/studio/SendList";
+import { requireOwnedEvent } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export default async function EnviarPage() {
-  const event = await getActiveEvent();
-  if (!event) return <p>No hay evento.</p>;
+export default async function EnviarPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  const { eventId } = await params;
+  const { event } = await requireOwnedEvent(eventId);
   const guests = await listGuests(event.id);
+  const base = `/studio/${event.id}`;
 
   if (!event.paid) {
     return (
@@ -36,7 +42,7 @@ export default async function EnviarPage() {
           versión en vivo, no el borrador.
         </p>
         <Link
-          href="/studio"
+          href={base}
           className="mt-6 inline-block rounded-full bg-ink px-5 py-2 text-xs uppercase tracking-widest text-cream"
         >
           Ir al resumen
@@ -51,7 +57,7 @@ export default async function EnviarPage() {
       <ol className="mt-4 max-w-xl list-decimal space-y-2 pl-5 text-sm text-ink/65">
         <li>
           Cargá invitados en{" "}
-          <Link href="/studio/invitados" className="underline">
+          <Link href={`${base}/invitados`} className="underline">
             Invitados
           </Link>{" "}
           (nombre + WhatsApp o mail).

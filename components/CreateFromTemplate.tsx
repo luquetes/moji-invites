@@ -17,6 +17,10 @@ export function CreateFromTemplate({ slug }: { slug: string }) {
       body: JSON.stringify({ templateSlug: slug }),
     });
     const data = await res.json();
+    if (res.status === 401) {
+      router.push(`/login?next=${encodeURIComponent(`/modelos/${slug}`)}`);
+      return;
+    }
     if (!res.ok) {
       setError(data.error ?? "No se pudo crear");
       setBusy(false);

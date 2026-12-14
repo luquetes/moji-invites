@@ -2,17 +2,23 @@ import { NextResponse } from "next/server";
 import { defaultContent, slugify, uid } from "@/lib/format";
 import { defaultModules } from "@/lib/modules";
 import { getTemplate } from "@/lib/templates";
-import { listEvents, upsertEvent } from "@/lib/store";
+import { listEventsByOwner, upsertEvent } from "@/lib/store";
+import { requireApiUser } from "@/lib/apiAuth";
 import type { InviteEvent } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json({ events: await listEvents() });
+  const auth = await requireApiUser();
+  if ("error" in auth) return auth.error;
+  return NextResponse.json({ events: await listEventsByOwner(auth.user.id) });
 }
 
 export async function POST(request: Request) {
+  const auth = await requireApiUser();
+  if ("error" in auth) return auth.error;
+
   const body = await request.json();
   const template = getTemplate(body.templateSlug);
   if (!template) {
@@ -23,6 +29,7 @@ export async function POST(request: Request) {
   const id = uid("evt");
   const event: InviteEvent = {
     id,
+    ownerId: auth.user.id,
     slug: slugify(`${template.slug}-${id.slice(-6)}`),
     templateSlug: template.slug,
     plan: "completo",

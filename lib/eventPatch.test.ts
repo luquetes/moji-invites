@@ -75,6 +75,14 @@ describe("applyEventPatch", () => {
     if (!demote.ok) return;
     expect(demote.event.paid).toBe(true);
   });
+
+  it("preserves ownerId and ignores patch attempts to change it", () => {
+    const current = event({ ownerId: "user-a", paid: false, published: false, publishedRevision: null });
+    const result = applyEventPatch(current, { ownerId: "user-b" } as EventPatch);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.event.ownerId).toBe("user-a");
+  });
 });
 
 describe("withEventLock", () => {
