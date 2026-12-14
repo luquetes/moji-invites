@@ -20,8 +20,8 @@ export function Footer() {
         <div>
           <p className="font-display text-3xl">Moji</p>
           <p className="mt-2 max-w-sm text-sm text-ink/60">
-            Invitaciones digitales customizables, inspiradas en la calidez de
-            Fixdate y pensadas para que las armes vos, en vivo.
+            Invitaciones digitales customizables, pensadas para que las armes vos,
+            en vivo.
           </p>
         </div>
         <div className="flex flex-wrap gap-6 text-sm text-ink/70">

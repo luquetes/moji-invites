@@ -160,6 +160,31 @@ export const memoryStore = {
     return payment;
   },
 
+  async upsertPayment(payment: Payment): Promise<Payment> {
+    const db = readDb();
+    const idx = db.payments.findIndex((p) => p.id === payment.id);
+    if (idx >= 0) db.payments[idx] = payment;
+    else db.payments.unshift(payment);
+    writeDb(db);
+    return payment;
+  },
+
+  async getPayment(id: string): Promise<Payment | undefined> {
+    return readDb().payments.find((p) => p.id === id);
+  },
+
+  async getPaymentByExternalReference(
+    externalReference: string,
+  ): Promise<Payment | undefined> {
+    return readDb().payments.find(
+      (p) => p.externalReference === externalReference || p.id === externalReference,
+    );
+  },
+
+  async getPaymentByMpPaymentId(mpPaymentId: string): Promise<Payment | undefined> {
+    return readDb().payments.find((p) => p.mpPaymentId === mpPaymentId);
+  },
+
   async listSocialPosts(eventId: string): Promise<SocialPost[]> {
     return readDb()
       .socialPosts.filter((p) => p.eventId === eventId)

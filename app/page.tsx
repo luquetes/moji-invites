@@ -31,8 +31,8 @@ export default function HomePage() {
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-base text-ink/65 sm:text-lg">
           Sets de templates customizables, con herramientas en vivo para reordenar
-          y prender módulos. Inspirado en la calidez de Fixdate, pero para que lo
-          armes vos — y lo publiques cuando pagás.
+          y prender módulos. Las armás vos, las publicás cuando pagás, y seguís el
+          RSVP desde tu studio.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link

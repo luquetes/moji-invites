@@ -89,6 +89,26 @@ export async function addPayment(payment: Payment): Promise<Payment> {
   return backend().addPayment(payment);
 }
 
+export async function upsertPayment(payment: Payment): Promise<Payment> {
+  return backend().upsertPayment(payment);
+}
+
+export async function getPayment(id: string): Promise<Payment | undefined> {
+  return backend().getPayment(id);
+}
+
+export async function getPaymentByExternalReference(
+  externalReference: string,
+): Promise<Payment | undefined> {
+  return backend().getPaymentByExternalReference(externalReference);
+}
+
+export async function getPaymentByMpPaymentId(
+  mpPaymentId: string,
+): Promise<Payment | undefined> {
+  return backend().getPaymentByMpPaymentId(mpPaymentId);
+}
+
 export async function listSocialPosts(eventId: string): Promise<SocialPost[]> {
   return backend().listSocialPosts(eventId);
 }
