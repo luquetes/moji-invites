@@ -14,13 +14,13 @@ export default async function InvitationPage({
 }) {
   const { slug } = await params;
   const { g, preview } = await searchParams;
-  const stored = getEventBySlug(slug);
+  const stored = await getEventBySlug(slug);
   if (!stored) notFound();
 
   const isPreview = preview === "1";
   const event = isPreview ? stored : asPublishedEvent(stored);
   if (!event) notFound();
 
-  const guest = g ? getGuestByToken(g) : undefined;
+  const guest = g ? await getGuestByToken(g) : undefined;
   return <PublicInvitation event={event} guest={guest?.eventId === event.id ? guest : undefined} />;
 }

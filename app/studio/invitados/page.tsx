@@ -5,10 +5,10 @@ import { rsvpCounts } from "@/lib/social";
 
 export const dynamic = "force-dynamic";
 
-export default function InvitadosPage() {
-  const event = getActiveEvent();
+export default async function InvitadosPage() {
+  const event = await getActiveEvent();
   if (!event) return <p>No hay evento.</p>;
-  const guests = listGuests(event.id);
+  const guests = await listGuests(event.id);
   const counts = rsvpCounts(guests);
 
   return (

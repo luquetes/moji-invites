@@ -7,12 +7,12 @@ import { PublishButton } from "@/components/studio/PublishButton";
 
 export const dynamic = "force-dynamic";
 
-export default function StudioHome() {
-  const event = getActiveEvent();
+export default async function StudioHome() {
+  const event = await getActiveEvent();
   if (!event) return <p>No hay evento demo.</p>;
-  const guests = listGuests(event.id);
+  const guests = await listGuests(event.id);
   const counts = rsvpCounts(guests);
-  const posts = listSocialPosts(event.id);
+  const posts = await listSocialPosts(event.id);
   const template = getTemplate(event.templateSlug);
   const publish = canPublish(event);
   const liveSlug = publicSlug(event);

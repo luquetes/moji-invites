@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const body = await request.json();
-  const event = getEvent(body.eventId);
+  const event = await getEvent(body.eventId);
   if (!event) return NextResponse.json({ error: "Evento no encontrado" }, { status: 404 });
 
   const plan = (body.plan as PlanId) ?? event.plan;
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const catalog = PLANS.find((p) => p.id === plan);
   if (!catalog) return NextResponse.json({ error: "Plan inválido" }, { status: 400 });
 
-  const payment = addPayment({
+  const payment = await addPayment({
     id: uid("pay"),
     eventId: event.id,
     provider,
@@ -27,6 +27,6 @@ export async function POST(request: Request) {
     createdAt: new Date().toISOString(),
   });
 
-  const updated = upsertEvent({ ...event, paid: true, plan });
+  const updated = await upsertEvent({ ...event, paid: true, plan });
   return NextResponse.json({ payment, event: updated });
 }

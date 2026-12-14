@@ -11,7 +11,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const event = getEvent(id);
+  const event = await getEvent(id);
   if (!event) return NextResponse.json({ error: "No encontrado" }, { status: 404 });
   return NextResponse.json({ event });
 }
@@ -23,8 +23,8 @@ export async function PATCH(
   const { id } = await params;
   const patch = (await request.json()) as EventPatch;
 
-  return withEventLock(id, () => {
-    const current = getEvent(id);
+  return withEventLock(id, async () => {
+    const current = await getEvent(id);
     if (!current) return NextResponse.json({ error: "No encontrado" }, { status: 404 });
 
     const result = applyEventPatch(current, patch);
@@ -32,6 +32,6 @@ export async function PATCH(
       return NextResponse.json({ error: result.error }, { status: 402 });
     }
 
-    return NextResponse.json({ event: upsertEvent(result.event) });
+    return NextResponse.json({ event: await upsertEvent(result.event) });
   });
 }

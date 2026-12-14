@@ -4,10 +4,10 @@ import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
-export default function PagosPage() {
-  const event = getActiveEvent();
+export default async function PagosPage() {
+  const event = await getActiveEvent();
   if (!event) return <p>No hay evento.</p>;
-  const payments = listPayments(event.id);
+  const payments = await listPayments(event.id);
 
   return (
     <div>

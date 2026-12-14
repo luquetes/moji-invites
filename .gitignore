@@ -7,3 +7,4 @@ dist
 .env
 .env.local
 data/db.json
+supabase-seed.sql

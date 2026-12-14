@@ -4,10 +4,10 @@ import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
-export default function EnviarPage() {
-  const event = getActiveEvent();
+export default async function EnviarPage() {
+  const event = await getActiveEvent();
   if (!event) return <p>No hay evento.</p>;
-  const guests = listGuests(event.id);
+  const guests = await listGuests(event.id);
 
   if (!event.paid) {
     return (

@@ -39,7 +39,7 @@ Positioning: same visual universe (editorial, cream/gold, serif display), differ
 ## Stack
 
 - Next.js 15 App Router, React 19, TypeScript, Tailwind 3
-- Persistence: `data/db.json` via `lib/store.ts` (fs). Re-reads by mtime because Next can load the store in separate isolates.
+- Persistence: Supabase Postgres (`events`, `guests`, `payments`, `social_posts`) via `lib/store.ts` + service role when `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are set. Falls back to `data/db.json` (fs) for local/tests without those env vars. Vitest forces the memory backend via `configureStore`.
 - DnD: `@dnd-kit`. Icons: `lucide-react`.
 - Tests: Vitest (`npm test`). No real Stripe/MP/social APIs yet.
 
