@@ -16,8 +16,16 @@ Positioning: same visual universe (editorial, cream/gold, serif display), differ
 2. Customize in a live phone preview: reorder/toggle modules, edit copy, recolor.
 3. Pay (Mercado Pago first; checkout proto is still simulated).
 4. Publish a frozen live revision.
-5. Add guests → distribute **per-guest tokenized links** (`/i/[slug]?g=token`) via Copiar / WhatsApp / mail from the host’s device → guests accept/decline → Studio shows RSVP. Optional open link (`/i/[slug]`) for stories/groups (no preloaded name).
-6. Premium: generate social copy ready to paste (IG / TikTok / Pinterest). Real scheduling/posting is out of scope for launch.
+5. Sign in (Supabase Auth: Google OAuth and/or email magic link) → create/claim event (`owner_id`) → Studio at `/studio/[eventId]`.
+6. Add guests → distribute **per-guest tokenized links** (`/i/[slug]?g=token`) via Copiar / WhatsApp / mail from the host’s device → guests accept/decline → Studio shows RSVP. Optional open link (`/i/[slug]`) for stories/groups (no preloaded name).
+7. Premium: generate social copy ready to paste (IG / TikTok / Pinterest). Real scheduling/posting is out of scope for launch.
+
+### Auth / ownership
+
+- Hosts authenticate with Supabase Auth (Google OAuth and/or email magic link). Guests never log in.
+- `events.owner_id` is the Auth user uuid. Mutating APIs and Studio/editor/checkout require ownership.
+- Studio is event-scoped: `/studio/[eventId]/…`. `/studio` lists owned events (or claims the unowned demo once).
+- `paid` and `owner_id` are never client-patchable via draft PATCH.
 
 ### Guest distribution (v1)
 
@@ -39,7 +47,8 @@ Positioning: same visual universe (editorial, cream/gold, serif display), differ
 ## Stack
 
 - Next.js 15 App Router, React 19, TypeScript, Tailwind 3
-- Persistence: Supabase Postgres (`events`, `guests`, `payments`, `social_posts`) via `lib/store.ts` + service role when `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are set. Falls back to `data/db.json` (fs) for local/tests without those env vars. Vitest forces the memory backend via `configureStore`.
+- Persistence: Supabase Postgres (`events`, `guests`, `payments`, `social_posts`) via `lib/store.ts` + secret/service key when configured. Falls back to `data/db.json` (fs) for local/tests without those env vars. Vitest forces the memory backend via `configureStore`.
+- Auth: Supabase Auth (`@supabase/ssr`) — Google OAuth + email magic link; middleware refreshes sessions.
 - DnD: `@dnd-kit`. Icons: `lucide-react`.
 - Tests: Vitest (`npm test`). No real Stripe/MP/social APIs yet.
 
@@ -53,7 +62,9 @@ Demo seed (`lib/seed.ts`): event `evt_demo_sofia`, slug `sofia-y-martin`, plan P
 | `/modelos`, `/modelos/[slug]` | Template catalog + detail |
 | `/editor/[id]` | Live editor |
 | `/checkout/[id]` | Stripe / Mercado Pago proto |
-| `/studio/*` | Host mini-backoffice (resumen, invitados, enviar, redes, pagos) |
+| `/login` | Host sign-in (Google + magic link) |
+| `/studio` | Event picker for the signed-in host |
+| `/studio/[eventId]/*` | Host mini-backoffice (resumen, invitados, enviar, redes, pagos) |
 | `/i/[slug]` | Public invitation. Live revision, or draft if `?preview=1` |
 | `/api/events`, `/api/events/[id]` | Create / patch (draft + publish actions) |
 | `/api/guests`, `/api/rsvp` | Guest list + accept/decline |
@@ -92,7 +103,7 @@ UI:
 
 ## Out of scope (proto)
 
-Real Mercado Pago charges (checkout still simulated), real IG/TikTok/Pinterest posting, auth/accounts, multi-tenant hosting, advisor workflow, Moji-operated bulk WhatsApp/email send. Wire product behavior as if payments exist; do not fake that a social post actually went out.
+Real Mercado Pago charges (checkout still simulated), real IG/TikTok/Pinterest posting, advisor workflow, Moji-operated bulk WhatsApp/email send. Wire product behavior as if payments exist; do not fake that a social post actually went out.
 
 ## How to work here
 
@@ -101,6 +112,7 @@ npm install
 npm run dev    # http://localhost:3000
 npm test
 npm run build
+npm run db:seed   # wipe + reseed Sofía demo in Supabase (.env.local required)
 ```
 
 - Prefer small, invariant-preserving changes over new abstractions.

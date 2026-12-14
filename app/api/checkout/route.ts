@@ -1,15 +1,17 @@
 import { NextResponse } from "next/server";
-import { addPayment, getEvent, upsertEvent } from "@/lib/store";
+import { addPayment, upsertEvent } from "@/lib/store";
 import { PLANS, uid } from "@/lib/format";
 import type { PaymentProvider, PlanId } from "@/lib/types";
+import { requireApiOwnedEvent } from "@/lib/apiAuth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const body = await request.json();
-  const event = await getEvent(body.eventId);
-  if (!event) return NextResponse.json({ error: "Evento no encontrado" }, { status: 404 });
+  const owned = await requireApiOwnedEvent(body.eventId);
+  if ("error" in owned) return owned.error;
+  const { event } = owned;
 
   const plan = (body.plan as PlanId) ?? event.plan;
   const provider = (body.provider as PaymentProvider) ?? "mercadopago";

@@ -26,7 +26,8 @@ export function Footer() {
         </div>
         <div className="flex flex-wrap gap-6 text-sm text-ink/70">
           <Link href="/modelos">Modelos</Link>
-          <Link href="/studio">Studio demo</Link>
+          <Link href="/studio">Studio</Link>
+          <Link href="/login">Entrar</Link>
           <Link href="/#pagos">Pagos</Link>
           <Link href="/privacidad">Privacidad</Link>
           <Link href="/terminos">Términos</Link>

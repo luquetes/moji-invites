@@ -136,6 +136,8 @@ export interface EventRevision {
 
 export interface InviteEvent {
   id: string;
+  /** Supabase Auth user id that owns this event (null = unclaimed demo / legacy). */
+  ownerId?: string | null;
   /** Draft slug — edited in the studio; preview uses this. */
   slug: string;
   templateSlug: string;

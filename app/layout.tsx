@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { getAuthUser } from "@/lib/auth";
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],
@@ -46,14 +47,16 @@ export const metadata = {
     "Sets de templates customizables, editor en vivo, RSVP, pagos y publicaciones programadas para tu evento.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const user = await getAuthUser();
+
   return (
     <html
       lang="es-AR"
       className={`${display.variable} ${body.variable} ${script.variable} ${cinzel.variable} ${fraunces.variable} ${playfair.variable}`}
     >
       <body className="min-h-screen bg-cream font-body text-ink antialiased">
-        <Nav />
+        <Nav signedIn={Boolean(user)} userEmail={user?.email} />
         <main>{children}</main>
         <Footer />
       </body>

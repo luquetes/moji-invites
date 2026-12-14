@@ -10,7 +10,13 @@ const links = [
   { href: "/studio", label: "Studio" },
 ];
 
-export function Nav() {
+export function Nav({
+  signedIn = false,
+  userEmail,
+}: {
+  signedIn?: boolean;
+  userEmail?: string | null;
+}) {
   const pathname = usePathname();
   if (pathname.startsWith("/i/") || pathname.startsWith("/editor")) return null;
 
@@ -36,12 +42,31 @@ export function Nav() {
               {link.label}
             </Link>
           ))}
-          <Link
-            href="/modelos"
-            className="rounded-full bg-ink px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-cream"
-          >
-            Crear demo
-          </Link>
+          {signedIn ? (
+            <div className="flex items-center gap-3">
+              <span
+                className="hidden max-w-[10rem] truncate text-xs text-ink/45 sm:inline"
+                title={userEmail ?? undefined}
+              >
+                {userEmail}
+              </span>
+              <form action="/auth/signout" method="post">
+                <button
+                  type="submit"
+                  className="rounded-full border border-ink/20 px-4 py-2 text-xs font-medium uppercase tracking-[0.16em]"
+                >
+                  Salir
+                </button>
+              </form>
+            </div>
+          ) : pathname !== "/login" ? (
+            <Link
+              href="/login"
+              className="rounded-full bg-ink px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-cream"
+            >
+              Entrar
+            </Link>
+          ) : null}
         </nav>
       </div>
     </header>

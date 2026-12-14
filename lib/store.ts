@@ -46,6 +46,17 @@ export async function getActiveEvent(): Promise<InviteEvent | undefined> {
   return backend().getActiveEvent();
 }
 
+export async function listEventsByOwner(ownerId: string): Promise<InviteEvent[]> {
+  return backend().listEventsByOwner(ownerId);
+}
+
+export async function claimUnownedEvent(
+  eventId: string,
+  ownerId: string,
+): Promise<InviteEvent | undefined> {
+  return backend().claimUnownedEvent(eventId, ownerId);
+}
+
 export async function getEvent(id: string): Promise<InviteEvent | undefined> {
   return backend().getEvent(id);
 }

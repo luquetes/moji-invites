@@ -31,7 +31,7 @@ export function CheckoutClient({ event }: { event: InviteEvent }) {
       setBusy(false);
       return;
     }
-    router.push("/studio");
+    router.push(`/studio/${event.id}`);
   }
 
   if (event.paid) {
@@ -39,7 +39,10 @@ export function CheckoutClient({ event }: { event: InviteEvent }) {
       <div className="mx-auto max-w-lg px-5 py-20 text-center">
         <p className="font-display text-4xl">Este set ya está pago</p>
         <p className="mt-3 text-ink/60">Podés publicar y enviar invitaciones desde el studio.</p>
-        <Link href="/studio" className="mt-6 inline-block rounded-full bg-ink px-5 py-2 text-xs uppercase tracking-widest text-cream">
+        <Link
+          href={`/studio/${event.id}`}
+          className="mt-6 inline-block rounded-full bg-ink px-5 py-2 text-xs uppercase tracking-widest text-cream"
+        >
           Ir al studio
         </Link>
       </div>

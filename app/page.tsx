@@ -42,10 +42,10 @@ export default function HomePage() {
             Ver modelos
           </Link>
           <Link
-            href="/studio"
+            href="/login?next=/studio"
             className="rounded-full border border-ink/20 px-6 py-3 text-xs uppercase tracking-[0.18em]"
           >
-            Abrir studio demo
+            Entrar al studio
           </Link>
         </div>
       </section>
@@ -124,10 +124,10 @@ export default function HomePage() {
             es tuyo.
           </p>
           <Link
-            href="/editor/evt_demo_sofia"
+            href="/login?next=/studio"
             className="mt-8 inline-block rounded-full bg-cream px-5 py-2 text-xs uppercase tracking-widest text-ink"
           >
-            Probar el editor
+            Entrar y editar
           </Link>
         </div>
         <div id="pagos" className="rounded-[32px] border border-ink/10 bg-paper p-10">

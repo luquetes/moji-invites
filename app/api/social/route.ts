@@ -1,16 +1,19 @@
 import { NextResponse } from "next/server";
-import { getEvent, listSocialPosts, upsertSocialPost } from "@/lib/store";
+import { listSocialPosts, upsertSocialPost } from "@/lib/store";
 import { generateSocialPack, nextScheduleSlot } from "@/lib/social";
 import { uid } from "@/lib/format";
 import type { SocialPlatform } from "@/lib/types";
+import { requireApiOwnedEvent } from "@/lib/apiAuth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const body = await request.json();
-  const event = await getEvent(body.eventId);
-  if (!event) return NextResponse.json({ error: "Evento no encontrado" }, { status: 404 });
+  const owned = await requireApiOwnedEvent(body.eventId);
+  if ("error" in owned) return owned.error;
+  const { event } = owned;
+
   if (event.plan !== "premium" || !event.paid) {
     return NextResponse.json(
       { error: "La automatización de redes requiere el plan Premium pago." },

@@ -1,12 +1,17 @@
-import { getActiveEvent, listPayments } from "@/lib/store";
-import { formatARS, formatDateShort } from "@/lib/format";
 import Link from "next/link";
+import { listPayments } from "@/lib/store";
+import { formatARS, formatDateShort } from "@/lib/format";
+import { requireOwnedEvent } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export default async function PagosPage() {
-  const event = await getActiveEvent();
-  if (!event) return <p>No hay evento.</p>;
+export default async function PagosPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  const { eventId } = await params;
+  const { event } = await requireOwnedEvent(eventId);
   const payments = await listPayments(event.id);
 
   return (
