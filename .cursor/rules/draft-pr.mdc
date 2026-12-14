@@ -1,0 +1,14 @@
+---
+description: Require the draft-pr skill before creating any pull request
+alwaysApply: true
+---
+
+# Pull requests
+
+Before creating or opening a pull request (`gh pr create`, “open a PR”, “make a PR”, etc.):
+
+1. **Read and follow** [`.cursor/skills/draft-pr/SKILL.md`](../skills/draft-pr/SKILL.md) — Conventional Commits title + Summary / Test plan body.
+2. Draft from the **full** branch diff vs base (`main` unless specified), not only the latest commit.
+3. Do not open a PR with a vague title or empty/one-line body.
+
+Users can also run `/draft-pr` to draft title and body without creating yet.
