@@ -8,9 +8,9 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string; reason?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
-  const { next, error, reason } = await searchParams;
+  const { next, error } = await searchParams;
   const user = await getAuthUser();
   if (user) redirect(next?.startsWith("/") ? next : "/studio");
 
@@ -26,15 +26,6 @@ export default async function LoginPage({
       {error === "auth" ? (
         <div className="mt-4 rounded-2xl bg-rose/10 px-4 py-3 text-sm text-rose">
           <p>No pudimos completar el inicio de sesión. Pedí un link nuevo.</p>
-          {reason ? (
-            <p className="mt-2 break-words text-xs opacity-80">Detalle: {reason}</p>
-          ) : null}
-          <p className="mt-2 text-xs opacity-80">
-            Tip: abrí el mail en el mismo navegador donde pediste el link, y
-            asegurate de que en Supabase esté permitido{" "}
-            <code className="break-all text-[11px]">http://localhost:3000/auth/callback</code>{" "}
-            (o <code className="break-all text-[11px]">http://localhost:3000/**</code>).
-          </p>
         </div>
       ) : null}
       <div className="mt-8">

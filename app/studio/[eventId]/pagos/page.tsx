@@ -18,8 +18,8 @@ export default async function PagosPage({
     <div>
       <h1 className="font-display text-4xl">Pagos</h1>
       <p className="mt-2 text-ink/60">
-        Mercado Pago es el rail principal para Argentina. Hoy el checkout es demo:
-        marca el evento como pago sin cobrar de verdad.
+        Los pagos se procesan con Mercado Pago. El evento se marca como pago recién
+        cuando el cobro está aprobado — nunca al publicar.
       </p>
       {!event.paid && (
         <Link

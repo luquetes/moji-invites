@@ -184,6 +184,12 @@ export interface Payment {
   currency: "ARS";
   status: PaymentStatus;
   createdAt: string;
+  /** Mercado Pago Checkout Pro preference id (when provider is mercadopago). */
+  preferenceId?: string;
+  /** Our payment id echoed to MP as external_reference. */
+  externalReference?: string;
+  /** Mercado Pago payment id once notified / synced. */
+  mpPaymentId?: string;
 }
 
 export interface SocialPost {

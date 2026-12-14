@@ -14,7 +14,7 @@ Positioning: same visual universe (editorial, cream/gold, serif display), differ
 
 1. Pick a template set (boda, 15 años, comunión; other categories “muy pronto”).
 2. Customize in a live phone preview: reorder/toggle modules, edit copy, recolor.
-3. Pay (Mercado Pago first; checkout proto is still simulated).
+3. Pay with Mercado Pago Checkout Pro → webhook/sync sets `paid` when approved.
 4. Publish a frozen live revision.
 5. Sign in (Supabase Auth: Google OAuth and/or email magic link) → create/claim event (`owner_id`) → Studio at `/studio/[eventId]`.
 6. Add guests → distribute **per-guest tokenized links** (`/i/[slug]?g=token`) via Copiar / WhatsApp / mail from the host’s device → guests accept/decline → Studio shows RSVP. Optional open link (`/i/[slug]`) for stories/groups (no preloaded name).
@@ -61,14 +61,17 @@ Demo seed (`lib/seed.ts`): event `evt_demo_sofia`, slug `sofia-y-martin`, plan P
 | `/` | Marketing landing (Fixdate-like event types, features, plans) |
 | `/modelos`, `/modelos/[slug]` | Template catalog + detail |
 | `/editor/[id]` | Live editor |
-| `/checkout/[id]` | Stripe / Mercado Pago proto |
+| `/checkout/[id]` | Mercado Pago Checkout Pro (return sync on `?mp=`) |
 | `/login` | Host sign-in (Google + magic link) |
 | `/studio` | Event picker for the signed-in host |
 | `/studio/[eventId]/*` | Host mini-backoffice (resumen, invitados, enviar, redes, pagos) |
 | `/i/[slug]` | Public invitation. Live revision, or draft if `?preview=1` |
 | `/api/events`, `/api/events/[id]` | Create / patch (draft + publish actions) |
 | `/api/guests`, `/api/rsvp` | Guest list + accept/decline |
-| `/api/checkout`, `/api/social` | Payments + social pack (simulated) |
+| `/api/checkout` | Create MP preference (simulates pay if no token in dev) |
+| `/api/checkout/webhook` | MP payment notifications → `paid` |
+| `/api/checkout/sync` | Owner return-path confirm via MP payment id |
+| `/api/social` | Social copy pack (simulated) |
 
 ## Domain
 
@@ -87,6 +90,7 @@ Helpers:
 - `lib/debounce.ts` — editor debounce
 - `lib/editorSync.ts` — dirty flag for Studio
 - `lib/social.ts` — RSVP counts, `canPublish`, social copy pack
+- `lib/mercadopago.ts` / `lib/checkoutApply.ts` / `lib/checkoutService.ts` — Checkout Pro + webhook settle
 
 UI:
 
@@ -103,7 +107,7 @@ UI:
 
 ## Out of scope (proto)
 
-Real Mercado Pago charges (checkout still simulated), real IG/TikTok/Pinterest posting, advisor workflow, Moji-operated bulk WhatsApp/email send. Wire product behavior as if payments exist; do not fake that a social post actually went out.
+Stripe as a live rail, real IG/TikTok/Pinterest posting, advisor workflow, Moji-operated bulk WhatsApp/email send. Without `MP_ACCESS_TOKEN`, local/dev can still simulate checkout; production requires Mercado Pago.
 
 ## How to work here
 

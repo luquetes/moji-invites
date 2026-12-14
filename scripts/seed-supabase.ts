@@ -89,6 +89,9 @@ async function main() {
         currency: p.currency,
         status: p.status,
         created_at: p.createdAt,
+        preference_id: p.preferenceId ?? null,
+        external_reference: p.externalReference ?? p.id,
+        mp_payment_id: p.mpPaymentId ?? null,
       })),
     );
     if (error) {

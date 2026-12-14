@@ -68,16 +68,20 @@ export function seedDatabase(): Database {
     events: [event],
     guests,
     payments: [
-      {
-        id: uid("pay"),
-        eventId: event.id,
-        provider: "mercadopago",
-        plan: "premium",
-        amount: 54900,
-        currency: "ARS",
-        status: "paid",
-        createdAt: now,
-      },
+      (() => {
+        const id = uid("pay");
+        return {
+          id,
+          eventId: event.id,
+          provider: "mercadopago" as const,
+          plan: "premium" as const,
+          amount: 54900,
+          currency: "ARS" as const,
+          status: "paid" as const,
+          createdAt: now,
+          externalReference: id,
+        };
+      })(),
     ],
     socialPosts,
   };

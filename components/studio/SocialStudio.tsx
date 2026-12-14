@@ -69,7 +69,7 @@ export function SocialStudio({ event, posts }: { event: InviteEvent; posts: Soci
                 onClick={() => publish(post.id)}
                 className="mt-4 rounded-full border border-ink/15 px-3 py-1 text-xs uppercase tracking-widest"
               >
-                Marcar como listo (demo)
+                Marcar como listo
               </button>
             )}
           </article>

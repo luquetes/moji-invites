@@ -50,7 +50,6 @@ export function LoginForm({ nextPath = "/studio" }: { nextPath?: string }) {
         provider: "google",
         options: {
           redirectTo: `${window.location.origin}/auth/callback`,
-          // Always show Google's account picker (don't reuse the last account silently).
           queryParams: { prompt: "select_account" },
         },
       });
@@ -92,7 +91,7 @@ export function LoginForm({ nextPath = "/studio" }: { nextPath?: string }) {
       <button
         type="button"
         disabled={busy !== null}
-        onClick={signInWithGoogle}
+        onClick={() => void signInWithGoogle()}
         className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-xs uppercase tracking-[0.16em] text-cream disabled:opacity-60"
       >
         {busy === "google" ? "Redirigiendo…" : "Continuar con Google"}
@@ -104,7 +103,7 @@ export function LoginForm({ nextPath = "/studio" }: { nextPath?: string }) {
         <span className="h-px flex-1 bg-ink/10" />
       </div>
 
-      <form onSubmit={sendMagicLink} className="space-y-4">
+      <form onSubmit={(e) => void sendMagicLink(e)} className="space-y-4">
         <label className="block">
           <span className="text-xs uppercase tracking-widest text-ink/45">Email</span>
           <input

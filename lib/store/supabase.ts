@@ -48,6 +48,9 @@ type PaymentRow = {
   currency: "ARS";
   status: Payment["status"];
   created_at: string;
+  preference_id?: string | null;
+  external_reference?: string | null;
+  mp_payment_id?: string | null;
 };
 
 type SocialRow = {
@@ -142,6 +145,9 @@ function rowToPayment(row: PaymentRow): Payment {
     currency: row.currency,
     status: row.status,
     createdAt: row.created_at,
+    preferenceId: row.preference_id ?? undefined,
+    externalReference: row.external_reference ?? undefined,
+    mpPaymentId: row.mp_payment_id ?? undefined,
   };
 }
 
@@ -155,6 +161,9 @@ function paymentToRow(payment: Payment): PaymentRow {
     currency: payment.currency,
     status: payment.status,
     created_at: payment.createdAt,
+    preference_id: payment.preferenceId ?? null,
+    external_reference: payment.externalReference ?? null,
+    mp_payment_id: payment.mpPaymentId ?? null,
   };
 }
 
@@ -312,6 +321,48 @@ export const supabaseStore = {
       .single();
     throwIfError(error, "addPayment");
     return rowToPayment(data as PaymentRow);
+  },
+
+  async upsertPayment(payment: Payment): Promise<Payment> {
+    const { data, error } = await getSupabaseAdmin()
+      .from("payments")
+      .upsert(paymentToRow(payment), { onConflict: "id" })
+      .select("*")
+      .single();
+    throwIfError(error, "upsertPayment");
+    return rowToPayment(data as PaymentRow);
+  },
+
+  async getPayment(id: string): Promise<Payment | undefined> {
+    const { data, error } = await getSupabaseAdmin()
+      .from("payments")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
+    throwIfError(error, "getPayment");
+    return data ? rowToPayment(data as PaymentRow) : undefined;
+  },
+
+  async getPaymentByExternalReference(
+    externalReference: string,
+  ): Promise<Payment | undefined> {
+    const { data, error } = await getSupabaseAdmin()
+      .from("payments")
+      .select("*")
+      .eq("external_reference", externalReference)
+      .maybeSingle();
+    throwIfError(error, "getPaymentByExternalReference");
+    return data ? rowToPayment(data as PaymentRow) : undefined;
+  },
+
+  async getPaymentByMpPaymentId(mpPaymentId: string): Promise<Payment | undefined> {
+    const { data, error } = await getSupabaseAdmin()
+      .from("payments")
+      .select("*")
+      .eq("mp_payment_id", mpPaymentId)
+      .maybeSingle();
+    throwIfError(error, "getPaymentByMpPaymentId");
+    return data ? rowToPayment(data as PaymentRow) : undefined;
   },
 
   async listSocialPosts(eventId: string): Promise<SocialPost[]> {
