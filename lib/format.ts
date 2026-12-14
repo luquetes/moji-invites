@@ -10,40 +10,40 @@ export const PLANS: {
     {
       id: "esencial",
       name: "Esencial",
-      price: 49900,
+      price: 29900,
       tagline: "Publicar, enviar y RSVP",
       features: [
         "1 set de template",
         "Editor en vivo",
         "Hasta 80 invitados",
         "Confirmaciones aceptar / rechazar",
-        "Link personalizable",
+        "Links por invitado (WhatsApp / mail)",
       ],
     },
     {
       id: "completo",
       name: "Completo",
-      price: 89900,
+      price: 44900,
       tagline: "Todos los módulos + música",
       features: [
         "Todo Esencial",
         "Módulos ilimitados",
         "Invitados ilimitados",
         "Álbum, regalos y dress code",
-        "Acceso VIP opcional",
+        "Playlist colaborativa",
       ],
     },
     {
       id: "premium",
       name: "Premium",
-      price: 129900,
-      tagline: "Redes + publicaciones programadas",
+      price: 54900,
+      tagline: "Copys listos para redes",
       features: [
         "Todo Completo",
-        "Generación de contenido",
+        "Copys listos para pegar",
         "Pinterest, Instagram y TikTok",
-        "Calendario de publicaciones",
-        "Mini backoffice avanzado",
+        "Mini backoffice",
+        "Soporte prioritario",
       ],
     },
   ];
@@ -204,9 +204,11 @@ export function defaultContent(partial?: Partial<EventContent>): EventContent {
   };
 }
 
+/** Deep-link into WhatsApp with prefilled text. Empty phone → share picker. */
 export function whatsappLink(phone: string, text: string): string {
   const digits = phone.replace(/\D/g, "");
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  const q = `text=${encodeURIComponent(text)}`;
+  return digits ? `https://wa.me/${digits}?${q}` : `https://api.whatsapp.com/send?${q}`;
 }
 
 export function inviteUrl(origin: string, slug: string, token?: string): string {

@@ -30,7 +30,8 @@ export function applyEventPatch(current: InviteEvent, patch: EventPatch): EventP
         : current.paletteOverride,
     id: current.id,
     createdAt: current.createdAt,
-    paid: current.paid || Boolean(patch.paid),
+    // monetization / live flags are never client-patchable
+    paid: current.paid,
     published: current.published,
     publishedRevision: current.publishedRevision ?? null,
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import { applyEventPatch } from "./eventPatch";
+import { applyEventPatch, type EventPatch } from "./eventPatch";
 import { withEventLock } from "./lock";
 import { defaultModules } from "./modules";
 import { defaultContent } from "./format";
@@ -60,6 +60,20 @@ describe("applyEventPatch", () => {
     if (!result.ok) return;
     expect(result.event.published).toBe(false);
     expect(result.event.publishedRevision?.content.subtitle).toBe("Live");
+  });
+
+  it("ignores client attempts to flip paid via PATCH body", () => {
+    const unpaid = event({ paid: false, published: false, publishedRevision: null });
+    const promote = applyEventPatch(unpaid, { paid: true } as EventPatch);
+    expect(promote.ok).toBe(true);
+    if (!promote.ok) return;
+    expect(promote.event.paid).toBe(false);
+
+    const paid = event({ paid: true });
+    const demote = applyEventPatch(paid, { paid: false } as EventPatch);
+    expect(demote.ok).toBe(true);
+    if (!demote.ok) return;
+    expect(demote.event.paid).toBe(true);
   });
 });
 

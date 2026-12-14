@@ -48,11 +48,23 @@ export function CheckoutClient({ event }: { event: InviteEvent }) {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-14">
-      <p className="text-xs uppercase tracking-[0.28em] text-gold-deep">Pasarela proto</p>
+      <p className="text-xs uppercase tracking-[0.28em] text-gold-deep">Checkout demo</p>
       <h1 className="mt-2 font-display text-5xl">Adquirir {template?.name}</h1>
       <p className="mt-3 max-w-xl text-ink/65">
-        Stripe y Mercado Pago en modo demo: no hay cargo real. El pago desbloquea
-        publicar, enviar y el RSVP en el mini backoffice.
+        Por ahora el cobro es simulado (sin cargo real). En producción usamos
+        Mercado Pago. El pago desbloquea publicar y enviar links a invitados —
+        no publica solo.
+      </p>
+      <p className="mt-2 text-xs text-ink/45">
+        Al continuar aceptás los{" "}
+        <Link href="/terminos" className="underline">
+          términos
+        </Link>{" "}
+        y la{" "}
+        <Link href="/privacidad" className="underline">
+          privacidad
+        </Link>
+        .
       </p>
 
       <div className="mt-10 grid gap-4 md:grid-cols-3">

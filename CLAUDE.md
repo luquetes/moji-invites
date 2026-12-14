@@ -14,15 +14,22 @@ Positioning: same visual universe (editorial, cream/gold, serif display), differ
 
 1. Pick a template set (boda, 15 años, comunión; other categories “muy pronto”).
 2. Customize in a live phone preview: reorder/toggle modules, edit copy, recolor.
-3. Pay (Stripe or Mercado Pago; proto is simulated).
+3. Pay (Mercado Pago first; checkout proto is still simulated).
 4. Publish a frozen live revision.
-5. Add guests, send WhatsApp/mail/link, collect accept/decline.
-6. Premium: generate and schedule social copy (IG / TikTok / Pinterest; proto is simulated).
+5. Add guests → distribute **per-guest tokenized links** (`/i/[slug]?g=token`) via Copiar / WhatsApp / mail from the host’s device → guests accept/decline → Studio shows RSVP. Optional open link (`/i/[slug]`) for stories/groups (no preloaded name).
+6. Premium: generate social copy ready to paste (IG / TikTok / Pinterest). Real scheduling/posting is out of scope for launch.
+
+### Guest distribution (v1)
+
+- Moji does **not** bulk-send WhatsApp/email for the host.
+- Studio → Enviar opens `wa.me` / `mailto:` / clipboard with the personalized message.
+- RSVP is bound to the guest token when present; open-link RSVP can still create a guest row.
 
 ## Product rules (do not break)
 
 - **Draft ≠ live.** Autosave writes draft fields only (`slug`, `modules`, `content`, `paletteOverride`, `templateSlug`, `plan`). Guests on `/i/[slug]` see `publishedRevision`, never unsaved or unpublished draft — unless `?preview=1`.
 - **Publish is explicit.** `published` / `publishedRevision` change only via `PATCH` `action: "publish" | "unpublish"`. Checkout must not auto-publish.
+- **`paid` is server-only.** `applyEventPatch` never flips `paid` from the client body; only the checkout/payment path may set it.
 - **Paywall.** Publish, send guests, and RSVP tooling unlock after `paid`. `canPublish()` in `lib/social.ts` is the gate.
 - **Cover module stays on.** It can be reordered; it cannot be toggled off.
 - **Debounced editor saves.** Local preview updates immediately. Persist ~2s after the last edit, or immediately from the Guardar FAB / Preview / Publicar. One in-flight write queue per editor; server serializes writes per event id.
@@ -85,7 +92,7 @@ UI:
 
 ## Out of scope (proto)
 
-Real Stripe/Mercado Pago charges, real IG/TikTok/Pinterest posting, auth/accounts, multi-tenant hosting, advisor workflow. Wire product behavior as if those exist; do not fake that a post actually went out.
+Real Mercado Pago charges (checkout still simulated), real IG/TikTok/Pinterest posting, auth/accounts, multi-tenant hosting, advisor workflow, Moji-operated bulk WhatsApp/email send. Wire product behavior as if payments exist; do not fake that a social post actually went out.
 
 ## How to work here
 
