@@ -73,7 +73,7 @@ export function seedDatabase(): Database {
         eventId: event.id,
         provider: "mercadopago",
         plan: "premium",
-        amount: 129900,
+        amount: 54900,
         currency: "ARS",
         status: "paid",
         createdAt: now,

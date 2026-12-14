@@ -13,8 +13,8 @@ export default function PagosPage() {
     <div>
       <h1 className="font-display text-4xl">Pagos</h1>
       <p className="mt-2 text-ink/60">
-        Pasarela simple: Mercado Pago (Argentina) y Stripe (tarjeta). El proto
-        marca el evento como pago sin cobrar.
+        Mercado Pago es el rail principal para Argentina. Hoy el checkout es demo:
+        marca el evento como pago sin cobrar de verdad.
       </p>
       {!event.paid && (
         <Link

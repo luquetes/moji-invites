@@ -5,8 +5,8 @@ import { TEMPLATES } from "@/lib/templates";
 import { PLANS, formatARS } from "@/lib/format";
 
 const features = [
-  ["Nombres de invitados", "Cada persona abre una invitación pensada para ella."],
-  ["Envío ilimitado", "WhatsApp, mail, redes o el link que elijas."],
+  ["Nombres de invitados", "Cada persona abre un link con su nombre y confirma desde ahí."],
+  ["Envío desde tu celular", "Copiá el link o abrí WhatsApp / mail con el mensaje listo."],
   ["Cuenta regresiva", "En vivo, hasta el minuto del evento."],
   ["Ubicación", "Ceremonia y fiesta con mapa e indicaciones."],
   ["RSVP", "Aceptar o rechazar, con +1 y mensaje."],
@@ -14,7 +14,7 @@ const features = [
   ["Regalos", "Alias, CBU o mesa de regalos."],
   ["Dress code", "El código de vestimenta, sin PDFs sueltos."],
   ["Mini backoffice", "Quién dijo que sí, quién no, en un vistazo."],
-  ["Redes", "Copy para Pinterest, Instagram y TikTok."],
+  ["Redes", "Copys listos para pegar en Pinterest, Instagram y TikTok."],
 ];
 
 export default function HomePage() {
@@ -93,11 +93,16 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-5">
           <h2 className="text-center font-display text-4xl">¿Cómo obtenerla?</h2>
           <p className="mt-2 text-center text-ink/60">Fácil, rápido y sin asesor de por medio.</p>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {[
               ["1", "Elegí", "El set que más te guste: Magnolias, Deluxe, Tropical, 15 o Comunión."],
               ["2", "Customizá", "Reordená módulos, apagá los que no van, editá textos y colores en vivo."],
-              ["3", "Publicá", "Pagá con Stripe o Mercado Pago, enviá el link y mirá el RSVP."],
+              ["3", "Pagá y publicá", "Desbloqueás el link en vivo. El pago se integra con Mercado Pago."],
+              [
+                "4",
+                "Enviá",
+                "Cargá invitados, copiá cada link o abrí WhatsApp / mail desde tu celular. Ellos aceptan o rechazan.",
+              ],
             ].map(([n, t, b]) => (
               <div key={n} className="rounded-[28px] bg-paper p-8 shadow-soft">
                 <p className="font-display text-5xl text-gold">{n}</p>
@@ -127,11 +132,11 @@ export default function HomePage() {
         </div>
         <div id="pagos" className="rounded-[32px] border border-ink/10 bg-paper p-10">
           <p className="text-xs uppercase tracking-[0.28em] text-gold-deep">Pagos + redes</p>
-          <h2 className="mt-3 font-display text-4xl">Stripe, Mercado Pago y un calendario social</h2>
+          <h2 className="mt-3 font-display text-4xl">Pagá, publicá y enviá el link</h2>
           <p className="mt-4 text-ink/65">
-            Recién cuando el template está pago podés publicar, enviar invitaciones
-            y ver quién aceptó o rechazó. El plan Premium genera copys y agenda
-            posts en Pinterest, Instagram y TikTok.
+            Recién cuando el template está pago podés publicar, mandar invitaciones
+            desde Studio y ver quién aceptó o rechazó. El plan Premium arma copys
+            listos para pegar en Pinterest, Instagram y TikTok.
           </p>
           <div className="mt-6 grid gap-3">
             {PLANS.map((p) => (

@@ -24,10 +24,12 @@ export function Footer() {
             Fixdate y pensadas para que las armes vos, en vivo.
           </p>
         </div>
-        <div className="flex gap-6 text-sm text-ink/70">
+        <div className="flex flex-wrap gap-6 text-sm text-ink/70">
           <Link href="/modelos">Modelos</Link>
           <Link href="/studio">Studio demo</Link>
           <Link href="/#pagos">Pagos</Link>
+          <Link href="/privacidad">Privacidad</Link>
+          <Link href="/terminos">Términos</Link>
         </div>
       </div>
     </footer>
