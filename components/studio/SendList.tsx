@@ -80,14 +80,14 @@ export function SendList({ event, guests }: { event: InviteEvent; guests: Guest[
                 key={guest.id}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-paper px-4 py-3"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="font-medium">{guest.name}</p>
                   <p className="max-w-md truncate text-xs text-ink/45">{url || "…"}</p>
                   {!canWhatsApp && !canMail ? (
                     <p className="mt-1 text-xs text-ink/40">Sin teléfono ni mail — usá Copiar.</p>
                   ) : null}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => copy(guest.id, url)}

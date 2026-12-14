@@ -52,7 +52,7 @@ export function CheckoutClient({ event }: { event: InviteEvent }) {
   return (
     <div className="mx-auto max-w-5xl px-5 py-14">
       <p className="text-xs uppercase tracking-[0.28em] text-gold-deep">Checkout demo</p>
-      <h1 className="mt-2 font-display text-5xl">Adquirir {template?.name}</h1>
+      <h1 className="mt-2 font-display text-4xl sm:text-5xl">Adquirir {template?.name}</h1>
       <p className="mt-3 max-w-xl text-ink/65">
         Por ahora el cobro es simulado (sin cargo real). En producción usamos
         Mercado Pago. El pago desbloquea publicar y enviar links a invitados —
@@ -95,7 +95,7 @@ export function CheckoutClient({ event }: { event: InviteEvent }) {
       <div className="mt-10 grid gap-6 rounded-[28px] border border-ink/10 bg-paper p-6 md:grid-cols-2">
         <div>
           <p className="text-xs uppercase tracking-widest text-ink/45">Medio de pago</p>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             <button
               onClick={() => setProvider("mercadopago")}
               className={cn(

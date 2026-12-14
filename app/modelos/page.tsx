@@ -15,7 +15,7 @@ export default async function ModelosPage({
   return (
     <div className="mx-auto max-w-6xl px-5 py-14">
       <p className="text-xs uppercase tracking-[0.28em] text-gold-deep">Sets customizables</p>
-      <h1 className="mt-2 font-display text-5xl">Modelos</h1>
+      <h1 className="mt-2 font-display text-4xl sm:text-5xl">Modelos</h1>
       <p className="mt-3 max-w-xl text-ink/65">
         Cada set trae paleta, ornamentación y tipografía. Después los módulos se
         prenden, apagan y reordenan en el editor.

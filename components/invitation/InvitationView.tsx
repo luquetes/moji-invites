@@ -214,7 +214,9 @@ function Cover({
       <p className="text-[11px] uppercase tracking-[0.32em] text-[color:var(--muted)]">
         {event.content.subtitle}
       </p>
-      <h1 className={cn(display, "mt-4 text-5xl leading-tight")}>{event.content.title}</h1>
+      <h1 className={cn(display, "mt-4 break-words text-4xl leading-tight sm:text-5xl")}>
+        {event.content.title}
+      </h1>
       <Ornament style={ornament} color="var(--accent)" className="mx-auto mt-6 h-8 w-44" />
       <p className="mt-6 font-display text-xl italic text-[color:var(--muted)]">
         {formatDateLong(event.content.date)}
@@ -297,7 +299,7 @@ function VenueStopBlock({
   return (
     <div className="rounded-[28px] bg-[color:var(--paper)] p-6 shadow-soft">
       <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--muted)]">{title}</p>
-      <p className={cn(display, "mt-3 text-3xl")}>
+      <p className={cn(display, "mt-3 break-words text-2xl sm:text-3xl")}>
         {venue}
         {time ? ` · ${time}` : ""}
       </p>
@@ -362,8 +364,10 @@ function GiftsBlock({ event, display }: { event: InviteEvent; display: string })
         <Gift size={14} /> Regalos
       </div>
       <p className={cn(display, "mt-3 text-2xl")}>{event.content.giftMessage}</p>
-      <p className="mt-3 text-sm">Alias {event.content.giftAlias}</p>
-      <p className="text-xs text-[color:var(--muted)]">CBU {event.content.giftCbu}</p>
+      <p className="mt-3 break-all text-sm">Alias {event.content.giftAlias}</p>
+      <p className="break-all font-mono text-xs text-[color:var(--muted)]">
+        CBU {event.content.giftCbu}
+      </p>
     </div>
   );
 }
@@ -620,7 +624,9 @@ function InviteMusicFab({ url, compact }: { url: string; compact?: boolean }) {
     <div
       className={cn(
         "absolute z-20 flex flex-col items-end gap-2",
-        compact ? "bottom-4 right-4" : "bottom-6 right-6",
+        compact
+          ? "bottom-4 right-4"
+          : "bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-[max(1.5rem,env(safe-area-inset-right))]",
       )}
     >
       {error ? (

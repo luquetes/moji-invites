@@ -11,10 +11,13 @@
 html,
 body {
   background: #f6f0e6;
+  overflow-x: clip;
 }
 
 body {
   background-image: radial-gradient(circle at top, rgba(196, 163, 106, 0.12), transparent 34%);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 .font-cinzel {

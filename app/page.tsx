@@ -20,16 +20,16 @@ const features = [
 export default function HomePage() {
   return (
     <div>
-      <section className="mx-auto max-w-6xl px-5 pb-16 pt-16 text-center">
+      <section className="mx-auto max-w-6xl px-5 pb-12 pt-12 text-center sm:pb-16 sm:pt-16">
         <p className="text-xs uppercase tracking-[0.32em] text-gold-deep">
           Interactivas, funcionales y vivas
         </p>
-        <h1 className="mt-4 font-display text-5xl leading-[0.95] sm:text-7xl">
+        <h1 className="mt-4 font-display text-4xl leading-[0.95] sm:text-5xl md:text-7xl">
           Invitaciones digitales
           <br />
           para tu evento
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg text-ink/65">
+        <p className="mx-auto mt-6 max-w-2xl text-base text-ink/65 sm:text-lg">
           Sets de templates customizables, con herramientas en vivo para reordenar
           y prender módulos. Inspirado en la calidez de Fixdate, pero para que lo
           armes vos — y lo publiques cuando pagás.
@@ -61,7 +61,7 @@ export default function HomePage() {
             La magia de las invitaciones digitales
           </p>
           <h2 className="mt-3 text-center font-display text-4xl">¿Qué incluyen?</h2>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
             {features.map(([title, body]) => (
               <div key={title} className="rounded-3xl border border-ink/8 bg-cream p-5">
                 <p className="font-display text-xl">{title}</p>
@@ -73,7 +73,7 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-20">
-        <div className="mb-8 flex items-end justify-between">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-4xl">Modelos</h2>
             <p className="text-ink/60">{TEMPLATES.length} sets listos para customizar</p>
@@ -115,9 +115,9 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-20 lg:grid-cols-2">
-        <div className="rounded-[32px] bg-ink p-10 text-cream">
+        <div className="rounded-[32px] bg-ink p-6 text-cream sm:p-10">
           <p className="text-xs uppercase tracking-[0.28em] text-gold-pale">Editor en vivo</p>
-          <h2 className="mt-3 font-display text-4xl">Reorder y toggle de módulos</h2>
+          <h2 className="mt-3 font-display text-3xl sm:text-4xl">Reorder y toggle de módulos</h2>
           <p className="mt-4 text-cream/70">
             Arrastrá Portada, Countdown, RSVP, Álbum, Regalos… El preview del
             celular se actualiza al instante. La portada queda siempre, el resto
@@ -130,9 +130,9 @@ export default function HomePage() {
             Entrar y editar
           </Link>
         </div>
-        <div id="pagos" className="rounded-[32px] border border-ink/10 bg-paper p-10">
+        <div id="pagos" className="rounded-[32px] border border-ink/10 bg-paper p-6 sm:p-10">
           <p className="text-xs uppercase tracking-[0.28em] text-gold-deep">Pagos + redes</p>
-          <h2 className="mt-3 font-display text-4xl">Pagá, publicá y enviá el link</h2>
+          <h2 className="mt-3 font-display text-3xl sm:text-4xl">Pagá, publicá y enviá el link</h2>
           <p className="mt-4 text-ink/65">
             Recién cuando el template está pago podés publicar, mandar invitaciones
             desde Studio y ver quién aceptó o rechazó. El plan Premium arma copys
@@ -140,12 +140,15 @@ export default function HomePage() {
           </p>
           <div className="mt-6 grid gap-3">
             {PLANS.map((p) => (
-              <div key={p.id} className="flex items-center justify-between rounded-2xl bg-cream px-4 py-3">
-                <div>
+              <div
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-cream px-4 py-3"
+              >
+                <div className="min-w-0">
                   <p className="font-medium">{p.name}</p>
                   <p className="text-xs text-ink/50">{p.tagline}</p>
                 </div>
-                <p className="font-display text-2xl">{formatARS(p.price)}</p>
+                <p className="shrink-0 font-display text-2xl">{formatARS(p.price)}</p>
               </div>
             ))}
           </div>

@@ -17,7 +17,7 @@ export default async function StudioIndexPage() {
   return (
     <div className="max-w-2xl">
       <p className="text-xs uppercase tracking-[0.28em] text-gold-deep">Studio</p>
-      <h1 className="mt-2 font-display text-5xl">Tus eventos</h1>
+      <h1 className="mt-2 font-display text-4xl sm:text-5xl">Tus eventos</h1>
       <p className="mt-2 text-ink/60">
         {user.email ? `Sesión: ${user.email}` : "Sesión iniciada"}
       </p>
@@ -44,16 +44,18 @@ export default async function StudioIndexPage() {
             <li key={event.id}>
               <Link
                 href={`/studio/${event.id}`}
-                className="flex items-center justify-between rounded-2xl border border-ink/10 bg-paper px-4 py-4 hover:border-ink/25"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-paper px-4 py-4 hover:border-ink/25"
               >
-                <div>
-                  <p className="font-medium">{event.content.title}</p>
-                  <p className="text-xs text-ink/45">
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{event.content.title}</p>
+                  <p className="truncate text-xs text-ink/45">
                     /i/{event.slug} · {event.paid ? "Pago" : "Sin pago"} ·{" "}
                     {event.published ? "Publicada" : "Borrador"}
                   </p>
                 </div>
-                <span className="text-xs uppercase tracking-widest text-gold-deep">Abrir</span>
+                <span className="shrink-0 text-xs uppercase tracking-widest text-gold-deep">
+                  Abrir
+                </span>
               </Link>
             </li>
           ))}
