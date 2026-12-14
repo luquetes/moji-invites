@@ -10,7 +10,7 @@ export default function PrivacidadPage() {
   return (
     <article className="mx-auto max-w-3xl px-5 py-16">
       <p className="text-xs uppercase tracking-[0.28em] text-gold-deep">Legal</p>
-      <h1 className="mt-3 font-display text-5xl">Privacidad</h1>
+      <h1 className="mt-3 font-display text-4xl sm:text-5xl">Privacidad</h1>
       <p className="mt-4 text-sm text-ink/50">Última actualización: 14 de diciembre de 2026</p>
 
       <div className="prose-moji mt-10 space-y-6 text-ink/75">

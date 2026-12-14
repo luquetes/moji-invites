@@ -17,7 +17,7 @@ export default async function LoginPage({
   return (
     <div className="mx-auto max-w-md px-5 py-20">
       <p className="text-xs uppercase tracking-[0.28em] text-gold-deep">Tu cuenta</p>
-      <h1 className="mt-3 font-display text-5xl">Entrá a Moji</h1>
+      <h1 className="mt-3 font-display text-4xl sm:text-5xl">Entrá a Moji</h1>
       <p className="mt-3 text-ink/65">
         Entrá con Google o con un link por mail para guardar tus invitaciones,
         publicar y ver el RSVP. Tus invitados no necesitan cuenta: reciben el link
@@ -32,8 +32,8 @@ export default async function LoginPage({
           <p className="mt-2 text-xs opacity-80">
             Tip: abrí el mail en el mismo navegador donde pediste el link, y
             asegurate de que en Supabase esté permitido{" "}
-            <code className="text-[11px]">http://localhost:3000/auth/callback</code>{" "}
-            (o <code className="text-[11px]">http://localhost:3000/**</code>).
+            <code className="break-all text-[11px]">http://localhost:3000/auth/callback</code>{" "}
+            (o <code className="break-all text-[11px]">http://localhost:3000/**</code>).
           </p>
         </div>
       ) : null}

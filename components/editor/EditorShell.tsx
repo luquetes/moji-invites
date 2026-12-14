@@ -203,24 +203,32 @@ export function EditorShell({ initial }: { initial: InviteEvent }) {
     applyChange({ ...event, modules });
   }
 
+  const publishLabel = publishing
+    ? "Publicando…"
+    : event.published
+      ? "Actualizar"
+      : "Publicar";
+
   return (
-    <div className="min-h-screen bg-[#ebe3d4]">
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-ink/10 bg-cream/90 px-4 py-3 backdrop-blur">
-        <Link href="/" className="font-display text-2xl">
+    <div className="min-h-screen bg-[#ebe3d4] pb-24 lg:pb-8">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-ink/10 bg-cream/90 px-3 py-3 backdrop-blur sm:px-4">
+        <Link href="/" className="shrink-0 font-display text-2xl">
           Moji
         </Link>
-        <div className="hidden text-center sm:block">
+        <div className="hidden min-w-0 flex-1 text-center sm:block">
           <p className="text-[10px] uppercase tracking-[0.22em] text-ink/50">Editor en vivo</p>
-          <p className="font-display text-xl">{template?.name} · {event.content.title}</p>
+          <p className="truncate font-display text-xl">
+            {template?.name} · {event.content.title}
+          </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <a
             href={`/i/${event.slug}?preview=1&t=${encodeURIComponent(lastSavedAt)}`}
             onClick={(e) => {
               e.preventDefault();
               void openPreview(`/i/${eventRef.current.slug}?preview=1&t=${encodeURIComponent(new Date().toISOString())}`);
             }}
-            className="rounded-full px-3 py-2 text-xs uppercase tracking-widest"
+            className="rounded-full px-2.5 py-2 text-xs uppercase tracking-widest sm:px-3"
           >
             Preview
           </a>
@@ -229,14 +237,22 @@ export function EditorShell({ initial }: { initial: InviteEvent }) {
               type="button"
               onClick={() => void publishNow()}
               disabled={publishing}
-              className="rounded-full bg-ink px-4 py-2 text-xs uppercase tracking-[0.16em] text-cream disabled:opacity-50"
+              className="rounded-full bg-ink px-3 py-2 text-xs uppercase tracking-[0.16em] text-cream disabled:opacity-50 sm:px-4"
+              title={event.published ? "Actualizar publicación" : "Publicar"}
             >
-              {publishing ? "Publicando…" : event.published ? "Actualizar publicación" : "Publicar"}
+              <span className="sm:hidden">{publishLabel}</span>
+              <span className="hidden sm:inline">
+                {publishing
+                  ? "Publicando…"
+                  : event.published
+                    ? "Actualizar publicación"
+                    : "Publicar"}
+              </span>
             </button>
           ) : (
             <Link
               href={`/checkout/${event.id}`}
-              className="rounded-full bg-ink px-4 py-2 text-xs uppercase tracking-[0.16em] text-cream"
+              className="rounded-full bg-ink px-3 py-2 text-xs uppercase tracking-[0.16em] text-cream sm:px-4"
             >
               Comprar
             </Link>
@@ -245,8 +261,8 @@ export function EditorShell({ initial }: { initial: InviteEvent }) {
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[340px_1fr]">
-        <aside className="rounded-[28px] border border-ink/10 bg-paper p-4 shadow-soft">
-          <div className="mb-4 grid grid-cols-3 rounded-full bg-cream p-1 text-xs uppercase tracking-widest">
+        <aside className="order-2 rounded-[28px] border border-ink/10 bg-paper p-4 shadow-soft lg:order-1">
+          <div className="mb-4 grid grid-cols-3 rounded-full bg-cream p-1 text-[10px] uppercase tracking-[0.14em] sm:text-xs sm:tracking-widest">
             {(["modulos", "contenido", "estilo"] as const).map((id) => (
               <button
                 key={id}
@@ -298,15 +314,21 @@ export function EditorShell({ initial }: { initial: InviteEvent }) {
           )}
         </aside>
 
-        <div className="flex justify-center">
+        <div className="order-1 flex justify-center lg:order-2 lg:sticky lg:top-20 lg:self-start">
           <PhoneFrame>
             <InvitationView event={event} compact highlight={highlight} />
           </PhoneFrame>
         </div>
       </div>
 
-      <div className="fixed bottom-6 right-6 z-40 flex items-center gap-2">
-        <p className="text-[10px] leading-tight text-ink/40">
+      <div
+        className="fixed z-40 flex items-center gap-2"
+        style={{
+          right: "max(1rem, env(safe-area-inset-right))",
+          bottom: "max(1rem, env(safe-area-inset-bottom))",
+        }}
+      >
+        <p className="hidden text-[10px] leading-tight text-ink/40 sm:block">
           Última edición {formatDateTime(lastSavedAt)}
         </p>
         <button
@@ -358,9 +380,9 @@ function SortableModule({
       <button className="cursor-grab text-ink/40" {...attributes} {...listeners} aria-label="Reordenar">
         <GripVertical size={16} />
       </button>
-      <button onClick={onSelect} className="flex-1 text-left">
+      <button onClick={onSelect} className="min-w-0 flex-1 text-left">
         <p className="text-sm">{moduleLabel(mod.id)}</p>
-        <p className="text-[10px] text-ink/45">{def?.description}</p>
+        <p className="truncate text-[10px] text-ink/45">{def?.description}</p>
       </button>
       {def?.locked ? (
         <Lock size={14} className="text-ink/30" />
@@ -375,14 +397,19 @@ function SortableModule({
 
 function PhoneFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="relative w-[360px] max-w-full">
-      <div className="absolute -inset-3 rounded-[44px] bg-ink/10 blur-xl" />
-      <div className="relative overflow-hidden rounded-[40px] border-[10px] border-ink bg-ink shadow-phone">
+    <div className="relative w-full max-w-[360px]">
+      <div className="absolute -inset-3 hidden rounded-[44px] bg-ink/10 blur-xl sm:block" />
+      <div className="relative overflow-hidden rounded-[32px] border-[8px] border-ink bg-ink shadow-phone sm:rounded-[40px] sm:border-[10px]">
         <div className="absolute left-1/2 top-2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-black/70" />
-        <div className="h-[720px] overflow-hidden bg-cream">{children}</div>
+        <div className="h-[min(62vh,560px)] overflow-hidden bg-cream lg:h-[720px]">
+          {children}
+        </div>
       </div>
       <p className="mt-4 text-center text-xs text-ink/50">
-        Arrastrá módulos a la izquierda: el preview se reordena al instante.
+        <span className="lg:hidden">Editá abajo: el preview se actualiza al instante.</span>
+        <span className="hidden lg:inline">
+          Arrastrá módulos a la izquierda: el preview se reordena al instante.
+        </span>
       </p>
     </div>
   );
@@ -412,7 +439,7 @@ function ContentForm({
   }
 
   return (
-    <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
+    <div className="max-h-[min(70vh,calc(100dvh-14rem))] space-y-4 overflow-y-auto pr-1">
       <label className="block text-xs">
         Link
         <input

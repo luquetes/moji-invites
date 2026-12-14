@@ -21,12 +21,12 @@ export default async function ModeloPage({
       </Link>
       <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
         <div
-          className="min-h-[420px] rounded-[36px] bg-cover bg-center shadow-soft"
+          className="min-h-[240px] rounded-[28px] bg-cover bg-center shadow-soft sm:min-h-[320px] sm:rounded-[36px] lg:min-h-[420px]"
           style={{ backgroundImage: `url(${template.preview})` }}
         />
         <div>
           <p className="text-xs uppercase tracking-[0.28em] text-gold-deep">{template.family}</p>
-          <h1 className="mt-2 font-display text-5xl">{template.name}</h1>
+          <h1 className="mt-2 font-display text-4xl sm:text-5xl">{template.name}</h1>
           <p className="mt-2 font-display text-2xl italic text-ink/60">{template.tagline}</p>
           <p className="mt-4 text-ink/70">{template.description}</p>
           <div className="mt-6 flex gap-2">
