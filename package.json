@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "dev:turbo": "next dev --turbopack",
+    "dev": "next dev -H 0.0.0.0",
+    "dev:turbo": "next dev --turbopack -H 0.0.0.0",
+    "dev:tunnel": "npx --yes cloudflared tunnel --url http://127.0.0.1:3000",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
