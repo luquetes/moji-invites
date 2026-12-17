@@ -13,12 +13,12 @@ import { supabaseStore } from "./store/supabase";
 /** When true, force the in-memory/fs backend (Vitest). */
 let forceMemory = false;
 
-function useSupabase(): boolean {
+function supabaseBackendEnabled(): boolean {
   return !forceMemory && isSupabaseConfigured();
 }
 
 function backend() {
-  return useSupabase() ? supabaseStore : memoryStore;
+  return supabaseBackendEnabled() ? supabaseStore : memoryStore;
 }
 
 export function configureStore(options: { filePath?: string; persist?: boolean } = {}) {
@@ -27,7 +27,7 @@ export function configureStore(options: { filePath?: string; persist?: boolean }
 }
 
 export function getDb(): Database {
-  if (useSupabase()) {
+  if (supabaseBackendEnabled()) {
     throw new Error("getDb() is only available with the memory/fs store");
   }
   return memoryStore.getDb();
@@ -118,7 +118,7 @@ export async function upsertSocialPost(post: SocialPost): Promise<SocialPost> {
 }
 
 export function replaceDb(mutator: (db: Database) => void) {
-  if (useSupabase()) {
+  if (supabaseBackendEnabled()) {
     throw new Error("replaceDb() is only available with the memory/fs store");
   }
   memoryStore.replaceDb(mutator);

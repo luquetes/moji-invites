@@ -64,7 +64,7 @@ export async function settleFromMercadoPagoPaymentId(
     mp.external_reference?.trim() ||
     (typeof mp.metadata?.payment_id === "string" ? mp.metadata.payment_id : "");
 
-  let payment =
+  const payment =
     (await getPaymentByMpPaymentId(String(mp.id))) ||
     (external ? await getPaymentByExternalReference(external) : undefined) ||
     (external ? await getPayment(external) : undefined);
