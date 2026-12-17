@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { createBrowserSupabase } from "@/lib/supabase/client";
+import { publicOrigin } from "@/lib/publicUrl";
 
 export function LoginForm({ nextPath = "/studio" }: { nextPath?: string }) {
   const [email, setEmail] = useState("");
@@ -23,7 +24,7 @@ export function LoginForm({ nextPath = "/studio" }: { nextPath?: string }) {
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email: email.trim(),
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${publicOrigin(window.location.origin)}/auth/callback`,
           shouldCreateUser: true,
         },
       });
@@ -49,7 +50,7 @@ export function LoginForm({ nextPath = "/studio" }: { nextPath?: string }) {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: `${publicOrigin(window.location.origin)}/auth/callback`,
           queryParams: { prompt: "select_account" },
         },
       });

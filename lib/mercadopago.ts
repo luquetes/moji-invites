@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { PlanId } from "@/lib/types";
 import { PLANS } from "@/lib/format";
 import { isLocalDevOrigin, isLocalDevRequestUrl } from "@/lib/localDev";
+import { publicOrigin } from "@/lib/publicUrl";
 
 export { isLocalDevOrigin } from "@/lib/localDev";
 
@@ -33,22 +34,9 @@ function accessToken(): string {
   return token;
 }
 
-/** Public origin used for back_urls + notification_url. */
+/** Public origin used for Checkout Pro return URLs. */
 export function appOrigin(requestUrl?: string): string {
-  const fromEnv =
-    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
-    process.env.APP_URL?.trim();
-  if (fromEnv) return normalizeOrigin(fromEnv);
-  if (requestUrl) return new URL(requestUrl).origin;
-  return "http://localhost:3000";
-}
-
-function normalizeOrigin(raw: string): string {
-  const trimmed = raw.trim().replace(/\/$/, "");
-  if (!/^https?:\/\//i.test(trimmed)) {
-    return `http://${trimmed}`;
-  }
-  return trimmed;
+  return publicOrigin(requestUrl);
 }
 
 /**

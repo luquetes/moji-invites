@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import type { Guest, InviteEvent } from "@/lib/types";
 import { inviteUrl, whatsappLink } from "@/lib/format";
 import { asPublishedEvent, publicSlug } from "@/lib/eventRevision";
+import { publicOrigin } from "@/lib/publicUrl";
 
 export function SendList({ event, guests }: { event: InviteEvent; guests: Guest[] }) {
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
-  useEffect(() => setOrigin(window.location.origin), []);
+  useEffect(() => setOrigin(publicOrigin(window.location.origin)), []);
   const live = asPublishedEvent(event) ?? event;
   const slug = publicSlug(event);
   const openUrl = origin ? inviteUrl(origin, slug) : "";

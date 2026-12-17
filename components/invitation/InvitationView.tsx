@@ -16,6 +16,7 @@ import type { Guest, InviteEvent, ModuleId, RsvpStatus } from "@/lib/types";
 import { getTemplate, isDarkTemplate } from "@/lib/templates";
 import { formatDateLong, parseYoutubeVideoId } from "@/lib/format";
 import { downloadStopCalendar } from "@/lib/calendar";
+import { publicOrigin } from "@/lib/publicUrl";
 import { Ornament } from "@/components/Ornament";
 import { cn } from "@/lib/cn";
 
@@ -326,7 +327,8 @@ function VenueStopBlock({
         <button
           type="button"
           onClick={() => {
-            const origin = typeof window !== "undefined" ? window.location.origin : "";
+            const origin =
+              typeof window !== "undefined" ? publicOrigin(window.location.origin) : publicOrigin();
             const inviteUrl = origin ? `${origin}/i/${event.slug}` : undefined;
             downloadStopCalendar(event, kind, inviteUrl);
           }}
