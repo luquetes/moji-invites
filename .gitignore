@@ -5,6 +5,8 @@ dist
 .DS_Store
 *.log
 .env
-.env.local
+.env.*
+!.env.example
 data/db.json
 supabase-seed.sql
+.vercel
