@@ -6,7 +6,6 @@ Cursor, Claude Code, Codex, and other agents should treat that file as standing 
 
 ## Cursor Cloud specific instructions
 
-- Dev server: `npm run dev` (binds `0.0.0.0:3000`). Port `3000` is declared in `.cursor/environment.json` for Preview.
-- Secrets come from the Cloud Agents dashboard (same names as `.env.example`). Do not invent keys; without `SUPABASE_SECRET_KEY` the app uses `data/db.json`.
-- **Preview in Cursor** (Agents UI): open Forwarded Ports / Preview for port 3000 — enough to try the app from the phone session.
-- **Public HTTPS URL** (open outside Cursor, share, or real Mercado Pago returns): with the app already on 3000, run `npm run dev:tunnel` and paste the `https://….trycloudflare.com` URL. Set `NEXT_PUBLIC_APP_URL` to that URL only if testing real MP return/webhooks. Do not leave a tunnel running unless the user asked for one.
+- Prefer the **Vercel deployment** for anything involving auth, Supabase redirects, or Mercado Pago. Ephemeral tunnels break magic links and OAuth allowlists.
+- Secrets for Cloud Agents (if used for coding only) come from the Cloud Agents dashboard (same names as `.env.example`). Do not invent keys; without `SUPABASE_SECRET_KEY` the app uses `data/db.json`.
+- After shipping a change: push to GitHub → Vercel deploys → test on the stable `*.vercel.app` (or custom) URL. Update Supabase Auth Site URL / Redirect URLs and Google OAuth origins when the production host changes.
