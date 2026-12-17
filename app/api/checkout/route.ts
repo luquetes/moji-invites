@@ -5,7 +5,7 @@ import type { PlanId } from "@/lib/types";
 import { requireApiOwnedEvent } from "@/lib/apiAuth";
 import {
   allowSimulatedCheckout,
-  createCheckoutPreference,
+  createCheckoutOrder,
   isMercadoPagoConfigured,
 } from "@/lib/mercadopago";
 import { settleSimulatedPayment } from "@/lib/checkoutService";
@@ -73,10 +73,9 @@ export async function POST(request: Request) {
   await addPayment(basePayment);
 
   try {
-    // Do NOT pass the Moji host email as payer — if it matches the MP seller
-    // account, Checkout Pro disables "Pagar" (can't pay yourself). The buyer
-    // fills payer data on MP (use the test Comprador account in sandbox).
-    const preference = await createCheckoutPreference({
+    // Checkout Pro via Orders API (app product). Guest checkout in incognito
+    // with test cards — do not log into the seller or a buyer mid-flow.
+    const order = await createCheckoutOrder({
       paymentId,
       eventId: event.id,
       eventTitle: event.content.title,
@@ -87,19 +86,13 @@ export async function POST(request: Request) {
 
     const payment = await upsertPayment({
       ...basePayment,
-      preferenceId: preference.preferenceId,
+      preferenceId: order.orderId,
     });
-
-    const useSandbox =
-      process.env.MP_USE_SANDBOX === "1" && preference.sandboxInitPoint;
-    const redirectUrl = useSandbox
-      ? preference.sandboxInitPoint!
-      : preference.initPoint;
 
     return NextResponse.json({
       payment,
-      preferenceId: preference.preferenceId,
-      redirectUrl,
+      orderId: order.orderId,
+      redirectUrl: order.checkoutUrl,
     });
   } catch (err) {
     await upsertPayment({ ...basePayment, status: "failed" });

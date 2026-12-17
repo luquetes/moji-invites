@@ -184,7 +184,7 @@ export interface Payment {
   currency: "ARS";
   status: PaymentStatus;
   createdAt: string;
-  /** Mercado Pago Checkout Pro preference id (when provider is mercadopago). */
+  /** Mercado Pago Checkout Pro order id (Orders API) or legacy preference id. */
   preferenceId?: string;
   /** Our payment id echoed to MP as external_reference. */
   externalReference?: string;

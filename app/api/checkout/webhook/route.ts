@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
-import { settleFromMercadoPagoPaymentId } from "@/lib/checkoutService";
+import {
+  settleFromMercadoPagoOrderId,
+  settleFromMercadoPagoPaymentId,
+} from "@/lib/checkoutService";
 import { verifyWebhookSignature } from "@/lib/mercadopago";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Mercado Pago IPN / Webhooks for Checkout Pro (`payment` topic).
+ * Mercado Pago Webhooks for Checkout Pro via Orders (`payment` + `order` topics).
  * Always acknowledge 200 quickly after validating; settlement is idempotent.
  */
 export async function POST(request: Request) {
@@ -25,16 +28,13 @@ export async function POST(request: Request) {
   }
 
   const type = body.type ?? queryType;
-  const paymentId = body.data?.id ?? queryId;
+  const dataId = body.data?.id ?? queryId;
 
-  if (type && type !== "payment") {
-    return new NextResponse(null, { status: 200 });
-  }
-  if (!paymentId) {
+  if (!dataId) {
     return new NextResponse(null, { status: 200 });
   }
 
-  const dataIdForSig = url.searchParams.get("data.id") ?? String(paymentId);
+  const dataIdForSig = url.searchParams.get("data.id") ?? String(dataId);
   const valid = verifyWebhookSignature({
     xSignature: request.headers.get("x-signature"),
     xRequestId: request.headers.get("x-request-id"),
@@ -44,7 +44,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Firma inválida" }, { status: 401 });
   }
 
-  const result = await settleFromMercadoPagoPaymentId(String(paymentId));
+  if (type === "order") {
+    const result = await settleFromMercadoPagoOrderId(String(dataId));
+    if (!result.ok && result.status && result.status >= 500) {
+      return NextResponse.json({ error: result.error }, { status: result.status });
+    }
+    return NextResponse.json({
+      ok: result.ok,
+      changed: result.ok ? result.changed : false,
+    });
+  }
+
+  if (type && type !== "payment") {
+    return new NextResponse(null, { status: 200 });
+  }
+
+  const result = await settleFromMercadoPagoPaymentId(String(dataId));
   if (!result.ok && result.status && result.status >= 500) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
@@ -63,6 +78,9 @@ export async function GET(request: Request) {
   const id = url.searchParams.get("id") ?? url.searchParams.get("data.id");
   if (topic === "payment" && id) {
     await settleFromMercadoPagoPaymentId(id);
+  }
+  if (topic === "order" && id) {
+    await settleFromMercadoPagoOrderId(id);
   }
   return new NextResponse(null, { status: 200 });
 }

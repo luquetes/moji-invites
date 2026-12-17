@@ -2,7 +2,7 @@ import { describe, expect, it, afterEach } from "vitest";
 import { createHmac } from "node:crypto";
 import {
   allowSimulatedCheckout,
-  buildPreferenceBody,
+  buildOrderBody,
   isLocalDevOrigin,
   isMercadoPagoReturnOrigin,
   mapMpStatusToPaymentStatus,
@@ -83,7 +83,7 @@ describe("isLocalDevOrigin / allowSimulatedCheckout", () => {
   });
 });
 
-describe("buildPreferenceBody", () => {
+describe("buildOrderBody", () => {
   const keys = ["NEXT_PUBLIC_APP_URL", "APP_URL"] as const;
   const saved: Record<string, string | undefined> = {};
 
@@ -103,37 +103,38 @@ describe("buildPreferenceBody", () => {
     delete process.env.APP_URL;
   }
 
-  it("omits back_urls and auto_return on localhost (MP rejects them)", () => {
+  it("omits return URLs on localhost (MP rejects them)", () => {
     setAppUrl("http://localhost:3000");
-    const body = buildPreferenceBody({
+    const body = buildOrderBody({
       paymentId: "pay_1",
       eventId: "evt_1",
       eventTitle: "Sofía & Martín",
       plan: "esencial",
       amount: 29900,
     });
-    expect(body.back_urls).toBeUndefined();
-    expect(body.auto_return).toBeUndefined();
-    expect(body.notification_url).toBeUndefined();
+    expect(body.config).toBeUndefined();
     expect(body.external_reference).toBe("pay_1");
+    expect(body.type).toBe("online");
+    expect(body.total_amount).toBe("29900.00");
   });
 
-  it("sets back_urls, auto_return and notification_url on https", () => {
+  it("sets config.online return URLs on https", () => {
     setAppUrl("https://moji.example");
-    const body = buildPreferenceBody({
+    const body = buildOrderBody({
       paymentId: "pay_1",
       eventId: "evt_1",
       eventTitle: "Test",
       plan: "premium",
       amount: 54900,
     });
-    expect(body.back_urls).toEqual({
-      success: "https://moji.example/checkout/evt_1?mp=success",
-      pending: "https://moji.example/checkout/evt_1?mp=pending",
-      failure: "https://moji.example/checkout/evt_1?mp=failure",
+    expect(body.config).toEqual({
+      online: {
+        success_url: "https://moji.example/checkout/evt_1?mp=success",
+        pending_url: "https://moji.example/checkout/evt_1?mp=pending",
+        failure_url: "https://moji.example/checkout/evt_1?mp=failure",
+        auto_return: "approved",
+      },
     });
-    expect(body.notification_url).toBe("https://moji.example/api/checkout/webhook");
-    expect(body.auto_return).toBe("approved");
   });
 });
 

@@ -77,97 +77,125 @@ export function canUseAutoReturn(successUrl: string): boolean {
   }
 }
 
-export type CreatePreferenceInput = {
+export type CreateOrderInput = {
   paymentId: string;
   eventId: string;
   eventTitle: string;
   plan: PlanId;
   amount: number;
-  payerEmail?: string | null;
   requestUrl?: string;
 };
 
-export type CreatePreferenceResult = {
-  preferenceId: string;
-  initPoint: string;
-  sandboxInitPoint?: string;
+export type CreateOrderResult = {
+  orderId: string;
+  checkoutUrl: string;
 };
 
-/** Exported for tests — body sent to POST /checkout/preferences. */
-export function buildPreferenceBody(input: CreatePreferenceInput) {
+function moneyString(amount: number): string {
+  return amount.toFixed(2);
+}
+
+/**
+ * Body for POST /v1/orders (Checkout Pro via Orders API).
+ * Moji Invites is registered as Checkout Pro + Orders — not classic /checkout/preferences.
+ */
+export function buildOrderBody(input: CreateOrderInput) {
   const catalog = PLANS.find((p) => p.id === input.plan);
   const origin = appOrigin(input.requestUrl);
-  const success = `${origin}/checkout/${input.eventId}?mp=success`;
-  const pending = `${origin}/checkout/${input.eventId}?mp=pending`;
-  const failure = `${origin}/checkout/${input.eventId}?mp=failure`;
+  const title = `Moji ${catalog?.name ?? input.plan} — ${input.eventTitle}`;
+  const amount = moneyString(input.amount);
 
   const body: Record<string, unknown> = {
+    type: "online",
+    processing_mode: "manual",
+    total_amount: amount,
+    external_reference: input.paymentId,
+    description: `Invitación digital Moji (${catalog?.name ?? input.plan})`,
     items: [
       {
-        id: input.plan,
-        title: `Moji ${catalog?.name ?? input.plan} — ${input.eventTitle}`,
-        description: `Invitación digital Moji (${catalog?.name ?? input.plan})`,
+        title,
+        unit_price: amount,
         quantity: 1,
-        currency_id: "ARS",
-        unit_price: input.amount,
+        description: title,
       },
     ],
-    external_reference: input.paymentId,
-    metadata: {
-      payment_id: input.paymentId,
-      event_id: input.eventId,
-      plan: input.plan,
-    },
-    statement_descriptor: "MOJI",
   };
 
-  if (input.payerEmail) {
-    body.payer = { email: input.payerEmail };
-  }
-
-  // Docs: do not use localhost in back_urls. Omit auto_return + back_urls locally;
-  // set NEXT_PUBLIC_APP_URL to an https tunnel/domain for return + webhook.
+  // HTTPS public host only — localhost is rejected by MP return URLs.
   if (isMercadoPagoReturnOrigin(origin)) {
-    body.back_urls = { success, pending, failure };
-    body.auto_return = "approved";
-    body.notification_url = `${origin}/api/checkout/webhook`;
+    body.config = {
+      online: {
+        success_url: `${origin}/checkout/${input.eventId}?mp=success`,
+        pending_url: `${origin}/checkout/${input.eventId}?mp=pending`,
+        failure_url: `${origin}/checkout/${input.eventId}?mp=failure`,
+        auto_return: "approved",
+      },
+    };
   }
 
   return body;
 }
 
-export async function createCheckoutPreference(
-  input: CreatePreferenceInput,
-): Promise<CreatePreferenceResult> {
-  const body = buildPreferenceBody(input);
+/** @deprecated Prefer buildOrderBody — kept for older tests / call sites. */
+export function buildPreferenceBody(input: CreateOrderInput & { payerEmail?: string | null }) {
+  return buildOrderBody(input);
+}
 
-  const res = await fetch(`${MP_API}/checkout/preferences`, {
+export async function createCheckoutOrder(
+  input: CreateOrderInput,
+): Promise<CreateOrderResult> {
+  const body = buildOrderBody(input);
+  const idempotencyKey =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${input.paymentId}-${Date.now()}`;
+
+  const res = await fetch(`${MP_API}/v1/orders`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${accessToken()}`,
       "Content-Type": "application/json",
+      "X-Idempotency-Key": idempotencyKey,
     },
     body: JSON.stringify(body),
   });
   const data = (await res.json()) as {
     id?: string;
-    init_point?: string;
-    sandbox_init_point?: string;
+    checkout_url?: string;
     message?: string;
     error?: string;
-    cause?: Array<{ code?: string; description?: string }>;
+    errors?: Array<{ message?: string; code?: string }>;
   };
-  if (!res.ok || !data.id || !data.init_point) {
-    const cause = data.cause?.map((c) => c.description || c.code).filter(Boolean).join("; ");
-    throw new Error(
-      cause || data.message || data.error || "No se pudo crear la preferencia de Mercado Pago",
-    );
+  if (!res.ok || !data.id || !data.checkout_url) {
+    const detail =
+      data.errors?.map((e) => e.message || e.code).filter(Boolean).join("; ") ||
+      data.message ||
+      data.error;
+    throw new Error(detail || "No se pudo crear la order de Mercado Pago");
   }
-  return {
-    preferenceId: data.id,
-    initPoint: data.init_point,
-    sandboxInitPoint: data.sandbox_init_point,
+  return { orderId: data.id, checkoutUrl: data.checkout_url };
+}
+
+export type MpOrder = {
+  id: string;
+  status?: string;
+  status_detail?: string;
+  external_reference?: string | null;
+  transactions?: {
+    payments?: Array<{ id?: string; status?: string; status_detail?: string }>;
   };
+};
+
+export async function fetchMercadoPagoOrder(orderId: string): Promise<MpOrder> {
+  const res = await fetch(`${MP_API}/v1/orders/${encodeURIComponent(orderId)}`, {
+    headers: { Authorization: `Bearer ${accessToken()}` },
+    cache: "no-store",
+  });
+  const data = (await res.json()) as MpOrder & { message?: string };
+  if (!res.ok) {
+    throw new Error(data.message || `MP order ${orderId} not found`);
+  }
+  return data;
 }
 
 export type MpPayment = {
@@ -235,9 +263,30 @@ export function verifyWebhookSignature(opts: {
 export function mapMpStatusToPaymentStatus(
   status: string,
 ): "paid" | "pending" | "failed" {
-  if (status === "approved") return "paid";
-  if (status === "rejected" || status === "cancelled" || status === "refunded") {
+  if (status === "approved" || status === "processed" || status === "accredited") {
+    return "paid";
+  }
+  if (
+    status === "rejected" ||
+    status === "cancelled" ||
+    status === "canceled" ||
+    status === "refunded" ||
+    status === "expired" ||
+    status === "charged_back"
+  ) {
     return "failed";
   }
   return "pending";
+}
+
+/** Map Orders API order.status (+ payment legs) to our payment status. */
+export function mapMpOrderToPaymentStatus(order: MpOrder): "paid" | "pending" | "failed" {
+  const payments = order.transactions?.payments ?? [];
+  if (payments.some((p) => mapMpStatusToPaymentStatus(p.status ?? "") === "paid")) {
+    return "paid";
+  }
+  if (payments.length > 0 && payments.every((p) => mapMpStatusToPaymentStatus(p.status ?? "") === "failed")) {
+    return "failed";
+  }
+  return mapMpStatusToPaymentStatus(order.status ?? "");
 }

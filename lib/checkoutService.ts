@@ -8,7 +8,9 @@ import {
 } from "@/lib/store";
 import { applyPaymentStatus } from "@/lib/checkoutApply";
 import {
+  fetchMercadoPagoOrder,
   fetchMercadoPagoPayment,
+  mapMpOrderToPaymentStatus,
   mapMpStatusToPaymentStatus,
 } from "@/lib/mercadopago";
 import type { InviteEvent, Payment } from "@/lib/types";
@@ -89,6 +91,52 @@ export async function settleFromMercadoPagoPaymentId(
     status,
     plan: payment.plan,
     mpPaymentId: String(mp.id),
+  });
+}
+
+/** Settle from a Mercado Pago Orders API order id (order webhook). */
+export async function settleFromMercadoPagoOrderId(
+  mpOrderId: string,
+): Promise<SettleResult> {
+  let order: Awaited<ReturnType<typeof fetchMercadoPagoOrder>>;
+  try {
+    order = await fetchMercadoPagoOrder(mpOrderId);
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "No se pudo consultar la order en Mercado Pago",
+      status: 502,
+    };
+  }
+
+  const external = order.external_reference?.trim() ?? "";
+  const payment =
+    (external ? await getPaymentByExternalReference(external) : undefined) ||
+    (external ? await getPayment(external) : undefined);
+
+  if (!payment) {
+    return { ok: false, error: "Pago local no encontrado", status: 404 };
+  }
+
+  const event = await getEvent(payment.eventId);
+  if (!event) {
+    return { ok: false, error: "Evento no encontrado", status: 404 };
+  }
+
+  const status = mapMpOrderToPaymentStatus(order);
+  const txPaymentId = order.transactions?.payments?.find((p) => p.id)?.id;
+
+  if (payment.status === "paid" && event.paid && status === "paid") {
+    return { ok: true, payment, event, changed: false };
+  }
+
+  return persistApply({
+    event,
+    payment,
+    status,
+    plan: payment.plan,
+    mpPaymentId: txPaymentId ? String(txPaymentId) : payment.mpPaymentId,
+    preferenceId: mpOrderId,
   });
 }
 
