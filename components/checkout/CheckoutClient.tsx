@@ -170,9 +170,7 @@ export function CheckoutClient({
           </div>
           <p className="mt-6 text-sm text-ink/65">
             Te redirigimos a Mercado Pago para completar el pago. Al volver,
-            confirmamos el estado y desbloqueamos el studio. En pruebas, abrí
-            el checkout en una ventana de incógnito sin sesión de Mercado Pago
-            y pagá como invitado con tarjeta de prueba.
+            confirmamos el estado y desbloqueamos el studio.
           </p>
           <label className="mt-6 flex items-start gap-3 text-sm text-ink/70">
             <input
